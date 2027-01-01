@@ -1,4 +1,71 @@
 # python3-saml changelog
+
+### 1.17.0 (unreleased)
+
+- [#447](https://github.com/SAML-Toolkits/python3-saml/issues/447) Security: Fix unauthenticated denial of service on signature validation. A signature could declare an XSLT (or XPath) transform that libxmlsec1 executed before verifying the signature. Now only the enveloped signature and the canonicalization transforms are accepted on a `ds:Transform` and on the `ds:CanonicalizationMethod`. Signature and digest algorithms are accepted as before.
+- Security: Signatures are rejected when a `ds:Reference` is not a same-document reference (`URI="#id"` or empty). References to local files, to remote resources and XPointer expressions are no longer resolved.
+- Security: Before decrypting, reject `xenc:CipherReference`, `xenc11:DerivedKey`, and `ds:RetrievalMethod` or `dsig11:KeyInfoReference` with transforms or with a URI that is not a same-document reference.
+- Add `UNSUPPORTED_CIPHER_REFERENCE` and `UNSUPPORTED_DERIVED_KEY` error codes to `OneLogin_Saml2_ValidationError`.
+- [#449](https://github.com/SAML-Toolkits/python3-saml/pull/449) Add `follow_redirects` parameter to `get_metadata` and `parse_remote` of `OneLogin_Saml2_IdPMetadataParser`. When it is `False`, a redirection is not followed when the metadata is retrieved and an `HTTPError` is raised instead. Redirections are followed by default, as before.
+- Fix the `timeout` parameter of `parse_remote`: it was passed to `get_metadata` as `cafile`, so any call with a timeout failed with a `TypeError`.
+- Fix `get_metadata` and `parse_remote` on Python 3.13, where they always failed with a `TypeError`: `urlopen` no longer accepts the `cafile` and `capath` parameters. The SSL context is now built by the toolkit, which works on every supported Python version and no longer raises a `DeprecationWarning` on the previous ones.
+- Add Python 3.13 to the supported versions and to the CI.
+- [#395](https://github.com/SAML-Toolkits/python3-saml/pull/395) Allow custom filenames for the certificates and key loaded from the certs folder, with the `sp.cert_filename`, `sp.key_filename` and `idp.cert_filename` settings (defaults `sp.crt`, `sp.key` and `idp.crt`) and the `set_sp_cert_filename`, `set_sp_key_filename` and `set_idp_cert_filename` methods of `OneLogin_Saml2_Settings`.
+- [#415](https://github.com/SAML-Toolkits/python3-saml/pull/415) Add `cafile` and `capath` parameters to `get_metadata` of `OneLogin_Saml2_IdPMetadataParser`, to validate the certificate of the metadata URL against a private CA. They are placed before `timeout`, so calls that pass `timeout` as a positional argument must now pass it by keyword.
+- [#385](https://github.com/SAML-Toolkits/python3-saml/pull/385) Apply the allowed clock drift also to `NotBefore` and `NotOnOrAfter` of `SubjectConfirmationData` and to `SessionNotOnOrAfter` of `AuthnStatement`.
+- [#420](https://github.com/SAML-Toolkits/python3-saml/pull/420) Replace `datetime.utcnow` and `datetime.utcfromtimestamp`, deprecated since Python 3.12, with timezone-aware datetimes.
+- [#398](https://github.com/SAML-Toolkits/python3-saml/pull/398) [#408](https://github.com/SAML-Toolkits/python3-saml/pull/408) [#412](https://github.com/SAML-Toolkits/python3-saml/pull/412) Drop support for Python 2.7, 3.5 and 3.6. Python 3.7 or later is now required.
+- [#408](https://github.com/SAML-Toolkits/python3-saml/pull/408) Switch the packaging to `pyproject.toml` with setuptools. Remove `setup.py`, `setup.cfg`, the Poetry configuration and Travis CI, and run black in the CI.
+- [#412](https://github.com/SAML-Toolkits/python3-saml/pull/412) Fix tests that failed due to expired payloads and unavailable remote IdPs, and remove the `freezegun` test dependency. Update the Django (4.1.13) and Tornado (6.4.1) demo dependencies.
+- [#421](https://github.com/SAML-Toolkits/python3-saml/pull/421) Skip the coveralls CI job when its secrets are not available, as in pull requests from forks.
+- [#451](https://github.com/SAML-Toolkits/python3-saml/pull/451) Build lxml and xmlsec from source in the Python 3.7 CI job, to avoid a libxml2 version mismatch.
+- Fix typos in the README and the documentation.
+>>>>>>> Stashed changes
+
+### 1.16.0 (Oct 9, 2023)
+- [#364](https://github.com/SAML-Toolkits/python3-saml/commit/d1bfaeb17a786735827b8252b91deafde29dabd8) Improve get_metadata method from Parser, allowing to set headers
+- Fix WantAuthnRequestsSigned parser
+- Fix expired payloads used on tests
+- Updated content from docs folder
+
+### 1.15.0 (Dec 27, 2022)
+- [#317](https://github.com/SAML-Toolkits/python3-saml/pull/317) Handle unicode characters gracefully in python 2
+- [#338](https://github.com/SAML-Toolkits/python3-saml/pull/338) Fix WantAuthnRequestsSigned parser
+- [#339](https://github.com/SAML-Toolkits/python3-saml/pull/339) Add Poetry support
+- Remove version restriction on lxml dependency
+- Updated Django demo to 4.X (only py3 compatible)
+- Updated Travis file. Forced lxml to be installed using no-validate_binary
+- Removed references to OneLogin from documentation
+
+### 1.14.0 (Feb 18, 2022)
+- [#297](https://github.com/onelogin/python3-saml/pull/297) Don't require yanked version of lxml.
+- [#298](https://github.com/onelogin/python3-saml/pull/298) Add support for python 3.10 and cleanup the GHA.
+- [#299](https://github.com/onelogin/python3-saml/pull/299) Remove stats from coveralls removed as they are no longer maintained.
+
+### 1.13.0 (Jan 28, 2022)
+- [#296](https://github.com/onelogin/python3-saml/pull/296) Add rejectDeprecatedAlgorithm settings in order to be able reject messages signed with deprecated algorithms.
+- Set sha256 and rsa-sha256 as default algorithms
+- [#288](https://github.com/onelogin/python3-saml/pull/288) Support building a LogoutResponse with non-success status
+- Added warning about Open Redirect and Reply attacks
+- [##274](https://github.com/onelogin/python3-saml/pull/274) Replace double-underscored names with single underscores
+- Add at OneLogin_Saml2_Auth get_last_assertion_issue_instant() and get_last_response_in_response_to() methods
+- Upgrade dependencies
+
+### 1.12.0 (Aug 13, 2021)
+* [#276](https://github.com/onelogin/python3-saml/pull/276) Deprecate server_port from request data dictionary
+
+### 1.11.0 (Jul 23, 2021)
+* [#261](https://github.com/onelogin/python3-saml/pull/261) Allow duplicate named attributes, controlled by a new setting
+* [#268](https://github.com/onelogin/python3-saml/pull/268) Make the redirect scheme matcher case-insensitive
+* [#256](https://github.com/onelogin/python3-saml/pull/256) Improve signature validation process. Add an option to use query string for validation
+* [#259](https://github.com/onelogin/python3-saml/pull/259) Add get metadata timeout
+* [#246](https://github.com/onelogin/python3-saml/pull/246) Add the ability to change the ProtocolBinding in the authn request.
+* [#248](https://github.com/onelogin/python3-saml/pull/248) Move storing the response data into its own method in the Auth class
+* Remove the dependency on defusedxml
+* [#241](https://github.com/onelogin/python3-saml/pull/241) Improve AttributeConsumingService support
+* Update expired dates from test responses
+* Migrate from Travis to Github Actions
+
 ### 1.10.1 (Jan 27, 2021)
 * Fix bug on LogoutRequest class, get_idp_slo_response_url was used instead get_idp_slo_url
 
@@ -63,7 +130,7 @@
 ### 1.3.0 (Sep 15, 2017)
 * Improve decrypt method, Add an option to decrypt an element in place or copy it before decryption.
 * [#63](https://github.com/onelogin/python3-saml/pull/63) Be able to get at the auth object the last processed ID (response/assertion) and the last generated ID, as well as the NotOnOrAfter value of the valid SubjectConfirmationData in the processed SAMLResponse
-* On a LogoutRequest if the NameIdFormat is entity, NameQualifier and SPNameQualifier will be ommited. If the NameIdFormat is not entity and a NameQualifier is provided, then the SPNameQualifier will be also added.
+* On a LogoutRequest if the NameIdFormat is entity, NameQualifier and SPNameQualifier will be omitted. If the NameIdFormat is not entity and a NameQualifier is provided, then the SPNameQualifier will be also added.
 * Reset errorReason attribute of the auth object before each Process method
 * [#65](https://github.com/onelogin/python3-saml/pull/65) Fix issue on getting multiple certs when only sign or encryption certs
 
